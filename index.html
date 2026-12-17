@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="de" data-skin="nacht">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ammergauer Gipfel</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0a1a2e"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Ein Gipfelbuch für die Ammergauer Alpen: alle wichtigen Wandergipfel vom Tegelberg bis zum Daniel mit Höhe, Schwierigkeit und Ausgangspunkt. Man hakt bestiegene Gipfel mit einem runden Knopf ab, sieht sie in einer echten 3D-Geländeansicht und einer Reliefkarte grün aufleuchten, sieht pro Gipfel den echten Wanderweg mit Höhenprofil, sammelt Abzeichen und exportiert ein Poster als PDF. Dunkelblauer Look mit orangen Akzenten, ähnlich einem digitalen Gipfelpass.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#07111e;--head:#0a1a2e;--sky1:#0a1a2e;--sky2:#17406b;--card:#0f2036;--card2:#14304f;--ink:#eaf2fb;--mute:#8ea6bf;--line:#1e3a5a;
+--acc:#ff8a1f;--acc2:#ffb066;--ok:#2be89b;--okd:#0fae6c;--rock1:#eef5fc;--rock2:#7d9cbd;--back:#2a5684;--fore:#0c2340;--onacc:#1a0d00;
+--t1:#4d9bff;--t3:#ff5a5a;--t4:#e8eef5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:var(--acc2);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--head);color:#fff;padding:22px 0 0}
+.top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(36px,6vw,54px);letter-spacing:.5px}
+header h1 em{font-style:normal;color:var(--acc)}
+header p{margin:4px 0 0;color:#b9cde2;max-width:60ch}
+.rank{display:inline-flex;align-items:center;gap:6px;margin-top:8px;border:1.5px solid var(--acc);color:var(--acc);padding:3px 12px 3px 8px;border-radius:99px;font-size:14px;font-weight:600}
+.rank svg{width:16px;height:16px}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font:700 clamp(30px,4.6vw,42px)/1 "Barlow Condensed",sans-serif}
+.stat span{font-size:13px;color:#b9cde2}
+.stat.big b{color:var(--acc)}
+.views{display:flex;gap:6px;margin:16px 0 8px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:rgba(255,255,255,.08);border-radius:99px;padding:3px}
+.seg button{background:transparent;border:0;color:#d6e4f2;padding:7px 14px;border-radius:99px;min-height:38px;font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:#0a1a2e;font-weight:600}
+.calm{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:0;color:#d6e4f2;border-radius:99px;padding:7px 14px 7px 11px;min-height:44px;font-size:15px;cursor:pointer}
+.calm svg{width:20px;height:20px}
+.calm[aria-pressed=true]{background:#fff;color:#0a1a2e;font-weight:600}
+body.isCalm .legend{visibility:hidden}
+.lblc{font:500 12px Barlow,sans-serif;letter-spacing:.02em;paint-order:stroke;stroke:rgba(205,218,232,.38);stroke-linejoin:round}
+.legend{margin-left:auto;display:flex;gap:14px;font-size:13px;color:#b9cde2;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.skinrow{display:flex;gap:8px;align-items:center;font-size:13px;color:#b9cde2}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);padding:0}
+.sw[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--head),0 0 0 4px var(--acc)}
+#stage{position:relative;width:100%;background:#07111e}
+.view{position:relative;width:100%}
+.view img{display:block;width:100%;height:auto}
+#vwPano img{filter:brightness(1.3) contrast(1.08) saturate(1.1)}
+.view svg{position:absolute;inset:0;width:100%;height:100%}
+#vwPano{overflow-x:auto;scrollbar-width:thin}
+.pin{position:relative;min-width:820px}
+#vwMap{max-width:980px;margin:0 auto;overflow:hidden}
+.zin{position:relative}
+.pin,.zin{transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.1,.2,1)}
+#vwPano.zoomed{overflow:hidden}
+.view img.hiimg{position:absolute;z-index:1;height:auto;opacity:0;transition:opacity .5s;-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.view img.hiimg.on{opacity:1}
+.view svg{z-index:2}
+.lbl{font:600 13px Barlow,sans-serif;paint-order:stroke;stroke:rgba(5,12,22,.85);stroke-width:3.5px;stroke-linejoin:round}
+.tip{position:absolute;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.4);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:3}
+.tip b{font-family:"Barlow Condensed";font-size:18px}
+.peak{cursor:pointer}
+.peak:hover .pm,.peak:focus .pm{transform:scale(1.25)}
+.pm{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.bdg{padding:18px 0 4px}
+.bdT{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 19px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.02em;padding:6px 2px;min-height:44px;cursor:pointer}
+.bdT span{color:var(--acc2);font-weight:600}
+.bdT small{font:500 13px Barlow,sans-serif;color:var(--mute);margin-left:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.bdT .chev{width:22px;height:22px;transition:transform .2s}
+.bdT[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.badges{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:8px 0 10px}
+@media(max-width:900px){.badges{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.badges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.badges[hidden]{display:none}
+.badge{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#24467a repeating-linear-gradient(-30deg,#2f5690 0 1.4px,#24467a 1.4px 3px,#1b3660 3px 3.5px,#24467a 3.5px 4.5px);box-shadow:0 8px 24px rgba(0,0,0,.35);min-width:0}
+.badge::before{content:"";position:absolute;inset:6px;border:1.4px dashed rgba(201,164,106,.7);border-radius:13px;pointer-events:none}
+.badge svg.art{display:block;width:100%;height:auto;aspect-ratio:200/186;margin-top:4px}
+.badge .cap{padding:2px 10px 14px;text-align:center;margin-top:auto}
+.badge b{display:block;color:#fff;font:700 clamp(17px,2.1vw,22px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:.01em;text-shadow:0 1px 3px rgba(0,0,0,.6);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.badge small{display:inline-flex;margin-top:5px;font:600 12px Barlow,sans-serif;color:#16325c;background:#fff;border-radius:99px;padding:2px 9px}
+.badge::after{content:"";position:absolute;inset:0;border-radius:18px;border:2.5px solid #f3c04f;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.badge.lock::after{border-color:#2c4260;box-shadow:none}
+.badge.lock{background:#262a31 repeating-linear-gradient(-30deg,#2e333b 0 1.4px,#262a31 1.4px 3px)}
+.badge.lock svg.art{filter:grayscale(1) brightness(.6)}
+.badge.lock b{color:#aeb8c4}
+.badge.lock small{background:rgba(255,255,255,.1);color:var(--mute)}
+.badge .bar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin:7px auto 0;max-width:120px;overflow:hidden}
+.badge .bar i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.badge .lk{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(5,12,22,.7);display:grid;place-items:center}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:99px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc,#1a0d00);font-weight:600}
+input[type=search],select{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;font-size:16px}
+input[type=search]{flex:1 1 180px}
+.cta{background:var(--acc);color:#1a0d00;border:0;border-radius:12px;padding:9px 18px;min-height:44px;font-weight:700}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.count{color:var(--mute);font-size:14px;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding-bottom:30px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pic{position:relative;aspect-ratio:2/1;background:#0b1a2c}
+.pic>img,.pic>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pic>img{object-fit:cover}
+.card .tick{position:absolute;right:10px;bottom:10px;z-index:2;width:42px;height:42px;background:rgba(11,22,38,.72);backdrop-filter:blur(3px);border-color:rgba(255,255,255,.18)}
+.card .tick svg{width:22px;height:22px}
+.card .tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent),0 4px 12px rgba(0,0,0,.35)}
+.prof{display:block;width:100%;height:34px;margin-top:6px}
+.kv{display:flex;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.kv b{color:var(--ink);font-weight:600}
+.card .body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+.card .hl{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.card h3{font-size:25px;flex:1;min-width:0;line-height:1.05;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.card .hm{flex:none;font:700 22px "Barlow Condensed";color:var(--acc);white-space:nowrap}
+.card .meta{color:var(--mute);font-size:14px}
+.card .foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px;font-size:14px;flex-wrap:wrap}
+.sign{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.sign svg{width:16px;height:16px}
+.when{color:var(--ok);font-weight:600}
+.card.done{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),0 10px 30px color-mix(in srgb,var(--ok) 18%,transparent)}
+
+.tick{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0;transition:background .2s,border-color .2s,transform .15s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tick svg{width:28px;height:28px}
+.tick path{stroke:var(--mute);stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.tick:hover{transform:scale(1.07);border-color:var(--ok)}
+.tick:hover path{stroke:var(--ok);opacity:1}
+.tick[aria-pressed=true]{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 22%,transparent),0 6px 18px rgba(0,0,0,.35)}
+.tick[aria-pressed=true] path{stroke:#04291a;opacity:1}
+.tick.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.tick.pop path{stroke-dasharray:30;animation:draw .4s .1s ease-out both}
+@keyframes pop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@keyframes draw{from{stroke-dashoffset:30}to{stroke-dashoffset:0}}
+.ring{position:absolute;inset:-2px;border-radius:50%;border:3px solid var(--ok);animation:ring .7s ease-out forwards;pointer-events:none}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(580px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(2,8,16,.7)}
+.dhead{position:relative}
+.dhead .ttl{padding:14px 20px 0}.dhead .ttl div{color:var(--mute)}
+#dProf{width:100%;height:120px;display:block}
+.dhead h2{font-size:38px}
+.dbody{padding:16px 20px 20px;display:grid;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts div{background:var(--card2);border-radius:12px;padding:8px 10px}
+.facts b{display:block;font:700 22px "Barlow Condensed"}
+.facts span{font-size:13px;color:var(--mute)}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+textarea,input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;font-size:16px;width:100%}
+.dact{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.bigtick{display:flex;align-items:center;gap:12px;background:none;border:0;padding:0;font-weight:700;font-size:17px}
+.bigtick .tick{position:relative;right:auto}
+.x{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.35);border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:22px;z-index:2}
+#posterDlg{width:min(760px,96vw)}
+#posterDlg .dhead{background:var(--head);color:#fff;padding:18px 20px}
+#posterPrev{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);font-size:14px}
+.xfer{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;color:var(--ink)}
+.xfer summary{cursor:pointer;font-weight:600}
+.xfer .row{margin:8px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ok);color:#04291a;font-weight:600;padding:10px 18px;border-radius:12px;opacity:0;transition:opacity .2s;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+@media(max-width:600px){.tools{position:static}.legend{display:none}.facts b{font-size:19px}.stats{gap:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Ammergauer <em>Gipfel</em></h1>
+    <p>Dein Gipfelbuch für die Ammergauer Alpen. Echtes Gelände, echte Wege. Tippe auf einen Gipfel, drück den runden Knopf, zack, abgehakt.</p>
+    <span class="rank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M2 20l7-12 4 6 3-4 6 10z"/></svg><span id="rank">Talhocker</span></span>
+   </div>
+   <div class="stats">
+    <div class="stat big"><b id="sCount">0 / 0</b><span>Gipfel geschafft</span></div>
+    <div class="stat"><b id="sHm">0</b><span>Aufstiegs-Höhenmeter</span></div>
+    <div class="stat"><b id="sTop">–</b><span>Höchster Gipfel</span></div>
+    <div class="stat"><b id="sPts">0</b><span>Punkte</span></div>
+   </div>
+  </div>
+  <div class="views">
+   <div class="seg" role="group" aria-label="Ansicht"><button id="vPano" aria-pressed="true">Panorama</button><button id="vMap" aria-pressed="false">Reliefkarte</button></div>
+   <button class="calm" id="vCalm" aria-pressed="false" title="Nur Panorama mit zarten Namen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18l6-8 4 5 3-4 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 10V4M15 11V6" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 1.5"/></svg><span>Nur Panorama</span></button>
+   <span class="legend"><span><i style="background:var(--ok)"></i>geschafft</span><span><i style="background:#fff"></i>noch offen</span></span>
+  </div>
+ </div>
+ <div id="stage"><div class="view" id="vwPano"><div class="pin"><img class="hiimg" id="hiP" alt="" hidden><img src="img/pano.jpg" alt="3D-Ansicht der Ammergauer Alpen von Norden" width="2400" height="820"><svg id="pano" viewBox="0 0 1000 341.67" preserveAspectRatio="none" role="img" aria-label="Gipfel in der 3D-Ansicht"></svg></div></div><div class="view" id="vwMap" hidden><div class="zin"><img class="hiimg" id="hiM" alt="" hidden><img src="img/map.jpg" alt="Reliefkarte der Ammergauer Alpen" width="2143" height="2070"><svg id="map" role="img" aria-label="Gipfel auf der Reliefkarte"></svg></div></div><div class="tip" id="tip"></div></div>
+</header>
+
+<main class="wrap">
+ <section class="bdg" aria-label="Abzeichen"><button class="bdT" id="bdT" aria-expanded="true" aria-controls="badges"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Abzeichen <span id="bdN"></span><small id="bdH">ausblenden</small></button><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="twill" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="1.2" fill="#fff" opacity=".13"/><rect y="1.5" width="3" height=".6" fill="#000" opacity=".12"/></pattern>
+ <pattern id="denim" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><rect width="4" height="4" fill="#24467a"/><rect width="4" height="1.4" fill="#2f5690"/><rect y="2" width="4" height=".5" fill="#1b3660"/></pattern>
+ <filter id="shadowS" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".35"/></filter>
+</defs></svg><div class="badges" id="badges"></div></section>
+ <div class="tools">
+  <div class="row">
+   <input type="search" id="q" placeholder="Gipfel suchen" aria-label="Gipfel suchen">
+   <select id="area" aria-label="Gebiet"><option value="">Alle Gebiete</option></select>
+   <select id="sort" aria-label="Sortierung">
+    <option value="h">Nach Höhe</option><option value="n">Nach Name</option><option value="d">Nach Schwierigkeit</option><option value="w">West nach Ost</option><option value="date">Zuletzt geschafft</option>
+   </select>
+   <button class="cta" id="posterBtn">Poster erstellen</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+   <div class="chips" id="fStatus" role="group" aria-label="Status"></div>
+   <span class="sep"></span>
+   <div class="chips" id="fDiff" role="group" aria-label="Schwierigkeit"></div>
+  </div>
+ </div>
+ <p class="count" id="count"></p>
+ <section class="grid" id="grid"></section>
+</main>
+
+<footer><div class="wrap">Gelände und Höhenmeter aus echten Höhendaten (Terrain Tiles auf AWS, u. a. SRTM und EU-DEM). Wege © OpenStreetMap-Mitwirkende (ODbL), bezogen über Overture Maps. Die Route je Gipfel ist der kürzeste markierte Weg vom genannten Startpunkt laut OpenStreetMap, nicht unbedingt der übliche Normalweg. Gipfelhöhen nach Wikipedia, Schwierigkeit als grobe Einschätzung nach SAC-Wanderskala (K = Kletterei). Vor jeder Tour Wetter, Bedingungen und aktuelle Wegbeschreibung prüfen. <span id="saveInfo">Dein Fortschritt wird in diesem Browser gespeichert.</span>
+ <details class="xfer"><summary>Fortschritt übertragen</summary>
+  <p>Kopiere den Code hier und füge ihn in der Handy-App (oder umgekehrt) ein. Deine Haken, Daten und Notizen kommen dann mit.</p>
+  <div class="row"><button class="ghost" id="xCopy">Code kopieren</button></div>
+  <label>Code einfügen<textarea id="xIn" rows="2" placeholder="Code hier einfügen"></textarea></label>
+  <div class="row"><button class="cta" id="xImport">Übernehmen</button></div>
+ </details></div></footer>
+
+<dialog id="dlg">
+ <div class="dhead"><button class="x" id="dClose" aria-label="Schließen">×</button><div id="dArt" class="pic"></div><div class="ttl"><h2 id="dName"></h2><div id="dSub"></div></div></div>
+ <div class="dbody">
+  <div class="facts" id="dFacts"></div>
+  <svg id="dProf" aria-label="Höhenprofil"></svg>
+  <p id="dText" style="margin:0"></p>
+  <label>Wann warst du oben?<input type="date" id="dDate"></label>
+  <label>Notiz (mit wem, Route, Wetter …)<textarea id="dNote" rows="3"></textarea></label>
+  <div class="dact"><a id="dOsm" href="#" target="_blank" rel="noopener">Auf OpenStreetMap ansehen</a><button class="bigtick" id="dToggle"></button></div>
+ </div>
+</dialog>
+
+<dialog id="posterDlg">
+ <div class="dhead"><button class="x" id="pClose" aria-label="Schließen">×</button><h2>Dein Gipfelposter</h2><div>Wähle, was aufs Poster soll.</div></div>
+ <div class="dbody">
+  <div class="chips" id="pMode" role="group" aria-label="Inhalt"></div>
+  <canvas id="posterPrev" width="1240" height="1754"></canvas>
+  <div class="dact"><span class="note">A3 Hochformat</span><span><button class="ghost" id="pPng">Als PNG</button> <button class="cta" id="pPdf">Als PDF speichern</button></span></div>
+ </div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('de-DE');
+const fkm=n=>n.toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+let P=[],byId={},TOWNS=[],MAR=1;
+const DIFF={T1:{l:'leicht',c:'var(--t1)',o:1,pts:10,s:'circle'},T2:{l:'leicht',c:'var(--t1)',o:2,pts:15,s:'circle'},T3:{l:'mittel',c:'var(--t3)',o:3,pts:25,s:'square'},T4:{l:'anspruchsvoll',c:'var(--t4)',o:4,pts:35,s:'diamond'},K:{l:'Kletterei',c:'var(--t4)',o:5,pts:50,s:'double'}};
+const signSvg=g=>{const D=DIFF[g];const sh={circle:'<circle cx="8" cy="8" r="6"/>',square:'<rect x="2.5" y="2.5" width="11" height="11" rx="2"/>',diamond:'<path d="M8 1.5l6.5 6.5L8 14.5 1.5 8z"/>',double:'<path d="M5 1.5l4.5 6.5L5 14.5.5 8zM11 1.5l4.5 6.5-4.5 6.5L6.5 8z"/>'}[D.s];return `<svg viewBox="0 0 16 16" fill="${D.c}" aria-hidden="true">${sh}</svg>`};
+const DGROUP=[['all','Alle'],['leicht','Leicht'],['mittel','Mittel'],['anspruchsvoll','Anspruchsvoll'],['Kletterei','Kletterei']];
+const STAT=[['all','Alle'],['done','Geschafft'],['open','Noch offen']];
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const deDate=s=>s?new Date(s+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}):'';
+const CHECK='<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 14.5l4.8 4.8L21.5 9"/></svg>';
+
+/* ---------- state ---------- */
+const LS='ammergauer-gipfel-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){S={}}
+const F={q:'',area:'',sort:'h',st:'all',df:'all',view:'pano',pm:'filter',calm:false,bd:true};
+try{Object.assign(F,JSON.parse(localStorage.getItem(LS+'-f')||'{}'))}catch(e){}
+const isDone=id=>!!S[id]?.done;
+let col=null,uid=null,popId=null;
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S));localStorage.setItem(LS+'-f',JSON.stringify(F))}catch(e){}};
+const writing={};
+async function persist(id){
+ saveLocal();
+ if(!col)return;
+ if(writing[id]){writing[id]=2;return}
+ writing[id]=1;
+ try{const v=S[id];if(v&&(v.done||v.note))await col.doc(id).set({done:!!v.done,date:v.date||'',note:v.note||''});else await col.doc(id).delete()}catch(e){toast('Speichern in der Cloud hat nicht geklappt, lokal gesichert.')}
+ const again=writing[id]===2;writing[id]=0;if(again)persist(id);
+}
+async function initDb(){
+ if(!window.claude?.use)return;
+ const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!db||!user)return;
+ uid=await user.id(); if(!uid)return;
+ col=db.collection('data/users/'+uid);
+ let first=true;
+ col.onSnapshot(snap=>{
+  if(snap.metadata.fromCache&&snap.empty)return;
+  const n={};snap.docs.forEach(d=>{if(byId[d.id])n[d.id]={...d.data()}});
+  if(first&&!snap.metadata.fromCache){
+   first=false;
+   const local=Object.keys(S).filter(k=>byId[k]&&(S[k].done||S[k].note)&&!n[k]);
+   local.forEach(k=>{n[k]=S[k];persist(k)});
+   $('saveInfo').textContent='Dein Fortschritt wird in deinem Konto gespeichert und ist auf allen Geräten gleich.';
+  }
+  S=n;saveLocal();renderAll();
+ },()=>{col=null});
+}
+
+/* ---------- derived ---------- */
+function stats(){
+ const done=P.filter(p=>isDone(p.id));
+ const hm=done.reduce((a,p)=>a+p.hm,0);
+ const km=done.reduce((a,p)=>a+p.km,0);
+ const pts=done.reduce((a,p)=>a+DIFF[p.g].pts+Math.round(p.hm/100),0);
+ const top=done.reduce((a,p)=>!a||p.h>a.h?p:a,null);
+ return{done,hm,km,pts,top};
+}
+let RANKS=[],BADGES=[];
+const ICON={
+ flag:'M7 21V4M7 4h10l-2.5 3.5L17 11H7',
+ castle:'M3 21h18M5 21V9l1.5-2L8 9v12M16 21V9l1.5-2L19 9v12M8 21v-7h8v7M8 12h8M11 21v-3h2v3',
+ peak:'M2 20l7-12 4 6 2.5-3.5L22 20zM13 14V4.5l4 2-4 2',
+ crown:'M3 18h18M4 18L3 8l5 4 4-7 4 7 5-4-1 10',
+ house:'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-5h4v5',
+ snow:'M2 20l8-13 4 6 2-3 6 10zM7.5 11l2.5 1.5L12 10',
+ rope:'M10 3a4 4 0 0 0-4 4v10a4 4 0 0 0 8 0V7a4 4 0 0 0-4-4zM14 10h2.5a2.5 2.5 0 0 1 0 5H14',
+ half:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 3v18',
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
+};
+function setupMeta(){
+ RANKS=[[0,'Talhocker'],[1,'Gipfel-Neuling'],[5,'Ammergauer Bergwanderer'],[10,'Gratläufer'],[20,'Gipfelsammler'],[30,'Ammergauer Urgestein'],[P.length,'König der Ammergauer']];
+ BADGES=[
+ {n:'Erster Gipfel',i:'flag',ids:null,need:1},
+ {n:'Königsblick',i:'castle',ids:['tegelberg','saeuling'],d:'Tegelberg und Säuling über Neuschwanstein'},
+ {n:'Paradeberg',i:'peak',ids:['hochplatte'],d:'Die Hochplatte'},
+ {n:'Dach der Ammergauer',i:'crown',ids:['daniel'],d:'Der Daniel, 2340 m'},
+ {n:'Oberammergauer Hausberge',i:'house',ids:['laber','kofel','aufacker','puerschling','notkarspitze'],d:'Laber, Kofel, Aufacker, Pürschling, Notkarspitze'},
+ {n:'Zweitausender-Club',i:'snow',ids:P.filter(p=>p.h>=2000).map(p=>p.id),d:'Alle Gipfel ab 2000 m'},
+ {n:'Kletterkünstler',i:'rope',ids:P.filter(p=>p.g==='K').map(p=>p.id),need:1,d:'Ein Gipfel mit Kletterei'},
+ {n:'Halbzeit',i:'half',ids:null,need:Math.ceil(P.length/2)},
+ {n:'Alle Gipfel',i:'star',ids:null,need:P.length}];
+}
+
+/* ---------- badges: Nachtglühen ---------- */
+const PAL={
+ flag:{s:['#2a62c9','#a6d6ff'],sun:'#ffe27a',r:['#8fb0dd','#5d84c2','#33599a','#1b3666'],g:'#ffb24a'},
+ castle:{s:['#4b5fc8','#ffc9a6'],sun:'#fff0c4',r:['#a7a6d6','#7473b3','#2f6c5a','#1d4a3e'],g:'#9fd0ff'},
+ peak:{s:['#2b1f78','#ff7c5c'],sun:'#ffd98a',r:['#c25d84','#86336f','#4b2160','#24123d'],g:'#ff8a6a'},
+ crown:{s:['#0f0a33','#6c40c6'],sun:'#ffd35a',r:['#5d4bb0','#3c2f86','#251c5c','#140f38'],g:'#ffd35a'},
+ house:{s:['#4fb2ff','#e2f6ff'],sun:'#fff3a8',r:['#9ab8dc','#77c06a','#45a05a','#2b7a42'],g:'#7be38f'},
+ snow:{s:['#1a56b8','#c6e8ff'],sun:'#ffffff',r:['#d9ecff','#a9cdee','#7aa9d9','#eaf6ff'],g:'#8fe1ff'},
+ rope:{s:['#ff8a3d','#ffe0a8'],sun:'#fff2c8',r:['#b39b86','#86705e','#5c4b3e','#352a21'],g:'#ff9a3d'},
+ half:{s:['#62b8ff','#d6efff'],sun:'#ffd24a',r:['#7f9fca','#557bb0','#34578c','#1d3762'],g:'#ffd24a'},
+ star:{s:['#091338','#2c5cad'],sun:'#ffd36b',r:['#2c4c8c','#1f3a74','#142a56','#0b1a3a'],g:'#ffd36b'}};
+function rng(seed){let s=seed*9301+49297;return()=>((s=(s*9301+49297)%233280)/233280)}
+function ridge(seed,base,amp,n){const r=rng(seed);let p=[];for(let i=0;i<=n;i++){const x=i*200/n;const y=base-amp*(.35+.65*Math.abs(Math.sin(i*1.7+seed)))*(.6+.4*r())+(r()-.5)*6;p.push([x,y])}
+ return 'M-2 252L-2 '+p[0][1].toFixed(1)+p.map(q=>`L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join('')+'L202 '+p[n][1].toFixed(1)+'L202 252Z'}
+// motifs (fills are recoloured by style C into glowing lines)
+const M={
+flag:c=>`<path d="M26 182L100 60L117 90L130 78L178 182Z" fill="#3f6aa8"/><path d="M100 60L178 182H122L109 112Z" fill="#284b80"/><path d="M100 60L85 86L93 82L100 91L107 83L114 89L117 90L109 76Z" fill="#fff"/><path d="M100 61V28" stroke="#3a2a1a" stroke-width="2.4" fill="none"/><path d="M100 29L127 37L100 46Z" fill="#ff7a1a"/><path d="M0 196Q50 176 104 190T200 186V252H0Z" fill="#4fb873"/><path d="M0 208Q60 196 120 206T200 204V252H0Z" fill="#2f9157"/><path class="dot" d="M58 190l3-9 3 9z M150 196l3-9 3 9z" fill="#1f6e40"/>`,
+castle:c=>`<path d="M0 180Q50 150 100 160Q150 148 200 176V252H0Z" fill="#2e6b4f"/><g fill="#f6f2ea"><rect x="78" y="112" width="44" height="46"/><rect x="112" y="78" width="15" height="80"/><rect x="72" y="98" width="12" height="34"/><rect x="92" y="100" width="10" height="16"/></g><g fill="#34507a"><path d="M109 78L119.5 52L130 78Z"/><path d="M70 98L78 80L86 98Z"/><path d="M90 100L97 86L104 100Z"/><path d="M76 112H124L100 100Z"/></g><g class="dot" fill="#34507a"><rect x="117" y="90" width="4" height="7"/><rect x="85" y="126" width="4" height="8"/><rect x="96" y="126" width="4" height="8"/><rect x="107" y="126" width="4" height="8"/></g><path d="M119.5 52V42L128 45L119.5 48" fill="#ff7a1a" stroke="#ff7a1a" stroke-width="1"/><path d="M0 188H200V252H0Z" fill="#3b78c8"/><path d="M30 200H80M110 204H170M60 214H130M90 224H150" stroke="#cfe6ff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".75"/><path d="M84 196h32l-4 10h-24z" fill="#e8e4dc" opacity=".35"/>`,
+peak:c=>`<circle class="sunc" cx="100" cy="118" r="52" fill="${c.sun}" opacity=".95"/><path d="M0 168L28 148L54 136L74 141L100 104L119 121L141 113L166 130L200 146V252H0Z" fill="#2d2357"/><path d="M100 104L119 121L141 113L166 130L200 146V252H112Z" fill="#231b48"/><path d="M100 105V80M92 88H108" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M0 196Q60 176 110 190T200 184V252H0Z" fill="#170f33"/><path class="dot" d="M60 140l2-6 2 6zM66 139l2-6 2 6z" fill="#170f33"/>`,
+crown:c=>`<g stroke="${c.sun}" stroke-width="1.4" opacity=".45" fill="none">${[...Array(14)].map((_,i)=>{const a=-Math.PI+i*Math.PI/13;return `<path d="M${100+30*Math.cos(a)} ${50+30*Math.sin(a)}L${100+70*Math.cos(a)} ${50+70*Math.sin(a)}"/>`}).join('')}</g><path d="M14 200L100 92L186 200Z" fill="#c8d5ea"/><path d="M100 92L186 200H126Z" fill="#8da0c4"/><path d="M100 92L84 116L93 112L101 121L109 113L116 118Z" fill="#fff"/><path d="M68 72L74 36L88 54L100 24L112 54L126 36L132 72Z" fill="#ffcf3a" stroke="#a86a00" stroke-width="1.4" stroke-linejoin="round"/><rect x="66" y="70" width="68" height="9" rx="2" fill="#f0a400"/><circle class="dot" cx="100" cy="58" r="4" fill="#e8344e"/><circle class="dot" cx="83" cy="62" r="2.6" fill="#3fa9f5"/><circle class="dot" cx="117" cy="62" r="2.6" fill="#3fa9f5"/><circle class="dot" cx="100" cy="24" r="3" fill="#fff6c8"/><circle class="dot" cx="74" cy="36" r="2.4" fill="#fff6c8"/><circle class="dot" cx="126" cy="36" r="2.4" fill="#fff6c8"/>`,
+house:c=>`<path d="M30 150L58 64L86 150Z" fill="#7d93b4"/><path d="M58 64L86 150H66Z" fill="#62789a"/><path d="M0 170Q50 146 100 160T200 156V252H0Z" fill="#79c76b"/><path d="M0 196Q60 180 120 192T200 188V252H0Z" fill="#4ea457"/><rect x="62" y="134" width="58" height="36" fill="#b8763e"/><path d="M62 146H120M62 158H120" stroke="#8a5428" stroke-width="1.2" fill="none"/><path d="M52 138L91 110L130 138Z" fill="#d6452f" stroke="#9c2b1c" stroke-width="1.5" stroke-linejoin="round"/><rect x="85" y="150" width="12" height="20" fill="#5e3416"/><rect x="68" y="146" width="10" height="9" fill="#ffe9a6"/><rect x="104" y="146" width="10" height="9" fill="#ffe9a6"/><path class="dot" d="M67 156h12v3h-12zM103 156h12v3h-12z" fill="#e8344e"/><rect x="150" y="112" width="13" height="50" fill="#f3ede2"/><path d="M156.5 84C148 92 146 100 156.5 112C167 100 165 92 156.5 84Z" fill="#3f8a55"/><path d="M156.5 84V72" stroke="#c9a24a" stroke-width="2" fill="none"/><rect x="153" y="120" width="7" height="9" rx="3.5" fill="#34507a"/><g class="dot"><circle cx="30" cy="210" r="3" fill="#ff6fa8"/><circle cx="46" cy="222" r="2.6" fill="#fff"/><circle cx="150" cy="212" r="3" fill="#ffd23f"/><circle cx="170" cy="224" r="2.6" fill="#ff6fa8"/><circle cx="96" cy="218" r="2.4" fill="#ffd23f"/><circle cx="124" cy="226" r="2.6" fill="#fff"/></g>`,
+snow:c=>`<path d="M-2 200L50 110L80 144L118 84L202 196V252H-2Z" fill="#e3f2ff"/><path d="M118 84L202 196V252H150L136 150Z M50 110L80 144L66 252H34Z" fill="#9fc8ea"/><text x="100" y="66" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="50" fill="#fff" stroke="#fff" stroke-width=".01" letter-spacing="1">2000</text><text x="160" y="66" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16" fill="#fff">m</text><g stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M30 92v16M23 96l14 8M23 104l14-8"/><path d="M172 104v12M167 107l10 6M167 113l10-6"/></g><path d="M-2 216Q100 196 202 216V252H-2Z" fill="#fff"/>`,
+rope:c=>`<path d="M60 200L72 130L66 92L84 46L110 54L118 90L132 122L144 200Z" fill="#8a7c6e"/><path d="M84 46L110 54L118 90L132 122L144 200H112L106 120L96 80Z" fill="#665a4e"/><path d="M78 110L88 120M70 150L82 158M110 74L104 96M126 140L118 160" stroke="#3e352d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M97 48C92 80 120 96 104 130C92 156 128 170 118 206" stroke="#ff7a1a" stroke-width="3.4" fill="none" stroke-linecap="round"/><g transform="translate(106 118)"><circle class="dot" cx="0" cy="-12" r="4.2" fill="#ffd23f"/><path d="M0-8V6M0-3L-8-9M0-3L8-12M0 6L-6 16M0 6L7 15" stroke="#1f2933" stroke-width="3" stroke-linecap="round" fill="none"/></g><path d="M97 44v-12" stroke="#d9e2ea" stroke-width="2" fill="none"/><path d="M93 32a4 4 0 0 1 8 0v8a4 4 0 0 1-8 0z" stroke="#d9e2ea" stroke-width="2.4" fill="none"/><path d="M0 214Q100 196 200 214V252H0Z" fill="#3a2f26"/>`,
+half:c=>`<path d="M100 -2H202V252H100Z" fill="#14204a"/><g class="dot" fill="#fff"><circle cx="130" cy="30" r="1.6"/><circle cx="170" cy="56" r="1.3"/><circle cx="150" cy="88" r="1.1"/><circle cx="186" cy="24" r="1"/><circle cx="120" cy="66" r="1"/></g><path d="M100 46A30 30 0 0 0 100 106Z" fill="#ffd24a"/><path d="M100 46A30 30 0 0 1 100 106A20 20 0 0 0 100 46Z" fill="#eef1ff"/><g stroke="#ffd24a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M60 76H48M70 46L62 38M70 106L62 114M100 34V22"/></g><path d="M-2 252V170L40 138L70 156L100 112L132 150L164 132L202 160V252Z" fill="#2f4a70"/><path d="M100 112L132 150L164 132L202 160V252H100Z" fill="#1c2f52"/><path d="M40 252L58 220L80 206L92 180L100 150" stroke="#ffb24a" stroke-width="2.4" stroke-dasharray="5 5" fill="none" stroke-linecap="round"/><circle class="dot" cx="100" cy="150" r="5" fill="#ff7a1a"/><path d="M100 -2V112" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" opacity=".6" fill="none"/>`,
+star:c=>`<g stroke="#ffd36b" stroke-width="2" stroke-linecap="round" opacity=".55" fill="none">${[...Array(24)].map((_,i)=>{const a=i*Math.PI/12,r1=50,r2=i%2?70:86;return `<path d="M${100+r1*Math.cos(a)} ${100+r1*Math.sin(a)}L${100+r2*Math.cos(a)} ${100+r2*Math.sin(a)}"/>`}).join('')}</g><g transform="translate(100 100)">${[...Array(10)].map((_,i)=>`<g transform="rotate(${i*36+18})"><path d="M0 0C-9-12-9-28 0-42C9-28 9-12 0 0Z" fill="#fbfbf7" stroke="#b9c2c8" stroke-width="1"/><path d="M0-8V-34" stroke="#d3d9dd" stroke-width="1" fill="none"/></g>`).join('')}<circle r="12" fill="#f4d23c"/>${[[-5,-3],[4,-5],[0,5],[-5,4],[5,3],[0,-1]].map(q=>`<circle class="dot" cx="${q[0]}" cy="${q[1]}" r="2.8" fill="#d9a812"/>`).join('')}</g><path d="M-2 252V196L30 178L56 190L84 168L112 186L140 170L170 188L202 176V252Z" fill="#0f2350"/>`};
+const stars=n=>{const r=rng(n);let s='';for(let i=0;i<26;i++)s+=`<circle class="dot" cx="${(r()*200).toFixed(1)}" cy="${(r()*110).toFixed(1)}" r="${(r()*1.1+.4).toFixed(2)}" fill="#fff" opacity="${(.4+r()*.6).toFixed(2)}"/>`;return s};
+function mix(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),Bc=p(b);return '#'+A.map((v,i)=>Math.round(v+(Bc[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function styleC(b,k){k='bz'+k;const c=PAL[b.id];
+ let g=`<defs><radialGradient id="nb${k}" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="${mix('#0a1628',c.g,.18)}"/><stop offset="1" stop-color="#050b16"/></radialGradient><filter id="gl${k}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="200" height="250" fill="url(#nb${k})"/>${stars(k+11)}`;
+ for(let i=0;i<5;i++)g+=`<path d="${ridge(k*5+i,120+i*17,30-i*3,8+i)}" fill="#050b16" fill-opacity=".55" stroke="${c.g}" stroke-opacity="${.18+i*.1}" stroke-width=".9"/>`;
+ g+=`<g class="line" filter="url(#gl${k})" style="--gw:${c.g}">${M[b.id](c)}</g>`;
+ return g}
+
+const NIGHT={crown:1,star:1};
+const SUN={flag:[150,52,18],castle:[40,58,16],house:[160,40,18],rope:[46,46,22],snow:[40,40,0],half:null,peak:null,crown:null,star:null};
+function sky(c,id,k){let s=`<linearGradient id="sk${k}" x2="0" y2="1"><stop offset="0" stop-color="${c.s[0]}"/><stop offset="1" stop-color="${c.s[1]}"/></linearGradient>`;return s}
+
+/* ---- Stil A: Reiseplakat (flach, kräftige Flächen, Sonne mit Ringen) ---- */
+function styleA(b,k){const c=PAL[b.id],sn=SUN[b.id];
+ let g=`<defs>${sky(c,b.id,k)}</defs><rect width="200" height="250" fill="url(#sk${k})"/>`;
+ for(let i=0;i<6;i++)g+=`<rect y="${20+i*14}" width="200" height="1" fill="#fff" opacity="${.05}"/>`;
+ if(NIGHT[b.id])g+=stars(k+3);
+ if(sn&&sn[2])g+=`<circle cx="${sn[0]}" cy="${sn[1]}" r="${sn[2]*2.2}" fill="${c.sun}" opacity=".18"/><circle cx="${sn[0]}" cy="${sn[1]}" r="${sn[2]*1.6}" fill="${c.sun}" opacity=".25"/><circle cx="${sn[0]}" cy="${sn[1]}" r="${sn[2]}" fill="${c.sun}"/>`;
+ g+=`<path d="${ridge(k+1,150,40,9)}" fill="${c.r[0]}"/><path d="${ridge(k+7,178,26,7)}" fill="${c.r[1]}"/>`;
+ g+=M[b.id](c);
+ return g}
+let BK=0;
+/* 1 Aufnäher */
+function patch(b){const c=PAL[b.id],k='p'+(++BK);
+ return `<svg viewBox="0 0 200 250"><rect width="200" height="250" fill="url(#denim)"/>
+ <defs><clipPath id="c${k}"><circle cx="100" cy="98" r="76"/></clipPath></defs>
+ <g filter="url(#shadowS)"><circle cx="100" cy="98" r="86" fill="${c.g}"/></g>
+ <g clip-path="url(#c${k})"><svg x="24" y="22" width="152" height="152" viewBox="10 25 180 180" preserveAspectRatio="xMidYMid slice">${styleA(b,40+Object.keys(PAL).indexOf(b.id)*7)}</svg><rect x="0" y="0" width="200" height="250" fill="url(#twill)"/></g>
+ <circle cx="100" cy="98" r="81" fill="none" stroke="${mix(c.g,'#000000',.25)}" stroke-width="10"/><circle cx="100" cy="98" r="81" fill="none" stroke="url(#twill)" stroke-width="10"/>
+ <circle cx="100" cy="98" r="81" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.2 2.4" opacity=".85"/>
+ <circle cx="100" cy="98" r="86" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/></svg>`}
+function glowFix(root){root.querySelectorAll('.line').forEach(g=>{const c=g.style.getPropertyValue('--gw');g.querySelectorAll('path,rect,circle,text').forEach(e=>{if(e.classList.contains('dot')||e.closest('.dot')){e.setAttribute('fill',c);e.setAttribute('stroke','none');return}
+ const hasFill=e.getAttribute('fill')&&e.getAttribute('fill')!=='none';const op=e.getAttribute('opacity');
+ e.setAttribute('fill',hasFill?c:'none');e.setAttribute('fill-opacity',hasFill?'.07':'1');e.setAttribute('stroke',c);e.setAttribute('stroke-width',e.tagName==='text'?'1':'1.6');e.setAttribute('stroke-linejoin','round');if(op)e.setAttribute('opacity',Math.max(+op,.6))})})}
+const LOCK='<span class="lk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8ea6bf" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>';
+function filtered(){
+ const q=F.q.trim().toLowerCase();
+ let L=P.filter(p=>(!q||p.n.toLowerCase().includes(q)||p.a.toLowerCase().includes(q)||p.s.toLowerCase().includes(q))&&(!F.area||p.a===F.area)&&(F.st==='all'||(F.st==='done')===isDone(p.id))&&(F.df==='all'||DIFF[p.g].l===F.df));
+ const s={h:(a,b)=>b.h-a.h,n:(a,b)=>a.n.localeCompare(b.n,'de'),d:(a,b)=>DIFF[a.g].o-DIFF[b.g].o||b.h-a.h,w:(a,b)=>a.lo-b.lo,date:(a,b)=>(S[b.id]?.date||'').localeCompare(S[a.id]?.date||'')||b.h-a.h}[F.sort]||((a,b)=>b.h-a.h);
+ return L.sort(s);
+}
+
+/* ---------- header + badges ---------- */
+function renderHead(){
+ const st=stats();
+ $('sCount').textContent=st.done.length+' / '+P.length;
+ $('sHm').textContent=fmt(st.hm);
+ $('sTop').textContent=st.top?st.top.h+' m':'–';
+ $('sTop').title=st.top?st.top.n:'';
+ $('sPts').textContent=fmt(st.pts);
+ $('rank').textContent=RANKS.filter(r=>st.done.length>=r[0]).pop()[1];
+ $('badges').innerHTML=BADGES.map((b,k)=>{
+  const tot=b.ids?(b.need||b.ids.length):b.need;
+  const have=Math.min(tot,b.ids?b.ids.filter(isDone).length:st.done.length);
+  const on=have>=tot;
+  return `<div class="badge${on?'':' lock'}" title="${esc(b.d||'')}">${patch({id:b.i}).replace('<svg viewBox="0 0 200 250">','<svg class="art" viewBox="0 6 200 186" aria-hidden="true">').replace('<rect width="200" height="250" fill="url(#denim)"/>','')}${on?'':LOCK}<div class="cap"><b>${esc(b.n)}</b><small>${on?'✓ Erreicht':have+' von '+tot}</small>${on?'':`<span class="bar"><i style="width:${Math.round(have/tot*100)}%"></i></span>`}</div></div>`}).join('');
+ const nOn=BADGES.filter(b=>{const tot=b.ids?(b.need||b.ids.length):b.need;return (b.ids?b.ids.filter(isDone).length:st.done.length)>=tot}).length;
+ $('bdN').textContent=nOn+' / '+BADGES.length;
+ $('badges').hidden=!F.bd;$('bdT').setAttribute('aria-expanded',!!F.bd);$('bdH').textContent=F.bd?'ausblenden':'einblenden';
+}
+
+/* ---------- markers ---------- */
+const mark=(x,y,d,s=1)=>d?`<g transform="translate(${x} ${y}) scale(${s})"><g class="pm"><circle r="12" fill="var(--ok)" opacity=".28"/><circle r="8.5" fill="var(--ok)" stroke="#fff" stroke-width="1.5"/><path d="M-3.6 0l2.5 2.5 4.8-5" stroke="#04291a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>`:`<g transform="translate(${x} ${y}) scale(${s})"><g class="pm"><circle r="6" fill="#fff" stroke="var(--acc)" stroke-width="2.5"/></g></g>`;
+
+/* ---------- 3D view ---------- */
+function drawPano(){
+ const svg=$('pano'),W=1000,H=341.67;
+ const base=svg.parentElement.offsetWidth||1000,pxw=base*Z.p,k=W/pxw;
+ const small=base<620;
+ let peaks=P.map(p=>({p,x:p.pv[0]*W,y:p.pv[1]*H})).sort((a,b)=>a.x-b.x);const allPk=peaks;
+ if(F.calm){drawCalm(svg,peaks,W,k,small);if(F.area)svg.insertAdjacentHTML('afterbegin',spotSvg(allPk.filter(o=>o.p.a===F.area).map(o=>[o.x,o.y]),W,H,'P'));return}
+ if(F.area)peaks=peaks.filter(o=>o.p.a===F.area);
+ const boxes=[],pk=peaks.map(o=>[o.x-9*k,o.y-9*k,18*k,18*k]);
+ const hit=(a,x,y,w,h)=>a.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+ const fs=(small?11.5:13)*k;let g='';
+ peaks.slice().sort((a,b)=>(isDone(b.p.id)-isDone(a.p.id))||b.p.h-a.p.h).forEach(o=>{const {p,x,y}=o,d=isDone(p.id);
+  const tw=(p.n.length*(small?6.1:6.9)+4)*k,th=fs*1.1;
+  const cand=[[x-tw/2,y-14*k-th,'middle',x,y-16*k],[x+11*k,y-th/2,'start',x+11*k,y+fs*.35],[x-11*k-tw,y-th/2,'end',x-11*k,y+fs*.35],[x-tw/2,y-34*k-th,'middle',x,y-36*k],[x-8*k,y-34*k-th,'start',x-8*k,y-36*k],[x+8*k-tw,y-34*k-th,'end',x+8*k,y-36*k],[x-tw/2,y-54*k-th,'middle',x,y-56*k],[x-8*k,y-54*k-th,'start',x-8*k,y-56*k],[x+8*k-tw,y-54*k-th,'end',x+8*k,y-56*k]];
+  for(const [bx,by,an,tx,ty] of cand){if(bx<2||bx+tw>W-2||by<2||hit(boxes,bx,by,tw,th)||hit(pk.filter(b=>Math.abs(b[0]+9*k-x)>1||Math.abs(b[1]+9*k-y)>1),bx,by,tw,th))continue;boxes.push([bx,by,tw,th]);
+   if(ty<y-30*k)g+=`<path d="M${x} ${y-9*k}V${ty+3*k}" stroke="${d?'var(--ok)':'#fff'}" stroke-opacity=".6" stroke-width="${k}"/>`;
+   g+=`<text class="lbl" x="${tx}" y="${ty}" text-anchor="${an}" style="font-size:${fs}px;stroke-width:${3.5*k}px" fill="${d?'var(--ok)':'#fff'}" pointer-events="none">${esc(p.n)}</text>`;break}
+ });
+ peaks.forEach(({p,x,y})=>{const d=isDone(p.id);g+=`<g class="peak" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${p.h} m${d?', geschafft':''}">${mark(x,y,d,k)}<circle cx="${x}" cy="${y}" r="${16*k}" fill="transparent"/></g>`});
+ if(F.area){g=spotSvg(peaks.map(o=>[o.x,o.y]),W,H,'P')+g+calmMarks(allPk.filter(o=>o.p.a!==F.area),W,k,small,boxes)}
+ svg.innerHTML=g;
+}
+function calmMarks(peaks,W,k,small,boxes){
+ const fs=(small?11:12)*k,hit=(x,y,w,h)=>boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+ let g='';
+ peaks.slice().sort((a,b)=>b.p.h-a.p.h).forEach(({p,x,y})=>{
+  const tw=(p.n.length*(small?5.6:6.1)+4)*k,th=fs*1.15;let ly=null;
+  for(const off of [16,28,40,52,64,78,92]){const by=y-off*k-th;if(by<2)break;if(x-tw/2<2||x+tw/2>W-2)continue;if(!hit(x-tw/2,by,tw,th)){ly=by;break}}
+  g+=`<circle cx="${x}" cy="${y}" r="${1.8*k}" fill="#1a2433" fill-opacity=".8"/>`;
+  if(ly===null)return;boxes.push([x-tw/2,ly,tw,th]);
+  g+=`<path d="M${x} ${y-2*k}V${ly+th+1*k}" stroke="#0e1520" stroke-opacity=".6" stroke-width="${.8*k}"/><text class="lblc" x="${x}" y="${ly+th*.8}" text-anchor="middle" style="font-size:${fs}px;stroke-width:${1.3*k}px" fill="#121a26" fill-opacity=".9" pointer-events="none">${esc(p.n)}</text>`});
+ peaks.forEach(({p,x,y})=>{g+=`<g class="peak" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${p.h} m"><circle cx="${x}" cy="${y}" r="${14*k}" fill="transparent"/></g>`});
+ return g;
+}
+function drawCalm(svg,peaks,W,k,small){svg.innerHTML=calmMarks(peaks,W,k,small,[])}
+/* ---------- area focus: spotlight + zoom ---------- */
+const Z={p:1,m:1};
+const HI={"Danielkamm":{"s":"danielkamm","m":[0.10788,0.7102,0.48152,0.97063],"p":[0.48037,0.03767,0.78074,0.4729]},"Hochplatte & Tegelberg":{"s":"hochplatte---tegelberg","m":[0.02725,0.23532,0.47219,0.64104],"p":[0.56167,0.15745,0.96111,0.72439]},"Klammspitzkamm":{"s":"klammspitzkamm","m":[0.31635,0.24536,0.65174,0.57206],"p":[0.34537,0.2393,0.69111,0.7981]},"Kreuzspitzgruppe":{"s":"kreuzspitzgruppe","m":[0.2081,0.28594,0.94177,0.78342],"p":[0.12787,0.13577,0.68787,0.62114]},"Oberammergau & Ettal":{"s":"oberammergau---ettal","m":[0.53173,0.14026,0.99533,0.53304],"p":[0.0,0.20623,0.35417,0.7981]},"Säuling":{"s":"saeuling","m":[0.0,0.34428,0.21015,0.59061],"p":[0.81537,0.13496,0.97537,0.55474]},"Vorberge":{"s":"vorberge","m":[0.14483,0.0,0.90444,0.35278],"p":[0.0,0.45122,0.99454,1.0]}};
+function hiImg(el,a,key,pre){const h=a&&HI[a];if(!h){el.classList.remove('on');el.hidden=true;el.removeAttribute('src');return}
+ const b=h[key],src=`img/hi/${pre}-${h.s}.jpg`;if(el.getAttribute('src')===src&&!el.hidden)return;
+ el.classList.remove('on');el.hidden=false;el.style.left=b[0]*100+'%';el.style.top=b[1]*100+'%';el.style.width=(b[2]-b[0])*100+'%';el.style.height=(b[3]-b[1])*100+'%';
+ el.onload=()=>{if(el.getAttribute('src')===src)el.classList.add('on')};el.src=src}
+function spotSvg(pts,W,H,id){
+ const big=id==='P';let c='';
+ pts.forEach(q=>{c+=big?`<ellipse cx="${q[0]}" cy="${q[1]+18}" rx="70" ry="48"/>`:`<circle cx="${q[0]}" cy="${q[1]}" r="${q.r||34}"/>`});
+ return `<defs><filter id="sb${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${big?16:14}"/></filter><mask id="sm${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g fill="#000" filter="url(#sb${id})">${c}</g></mask></defs><rect width="${W}" height="${H}" fill="#040a14" fill-opacity=".74" mask="url(#sm${id})" pointer-events="none"/>`;
+}
+function zoomTo(el,pts,maxS,padX,padY,fx=1){
+ let s=1,ax=0,ay=0;
+ if(pts.length){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);let x0=Math.min(...xs)-padX,x1=Math.max(...xs)+padX,y0=Math.min(...ys)-padY,y1=Math.max(...ys)+padY;
+  s=Math.max(1,Math.min(maxS,fx/(x1-x0),1/(y1-y0)));const cx=(x0+x1)/2,cy=(y0+y1)/2,cl=(v,lo)=>Math.min(0,Math.max(lo,v));
+  ax=cl((.5-s*cx)*100,(1-s)*100);ay=cl((.5-s*cy)*100,(1-s)*100)}
+ el.style.transform=s>1.01?`translate(${ax}%,${ay}%) scale(${s})`:'';
+ return [s,ax];
+}
+function applyZoom(){
+ const A=F.area?P.filter(p=>p.a===F.area):[];
+ hiImg($('hiP'),F.area,'p','p');hiImg($('hiM'),F.area,'m','m');
+ const pin=$('vwPano').querySelector('.pin');
+ const pp=[];A.forEach(p=>{pp.push(p.pv,[p.pv[0],Math.min(1,p.pv[1]+.18)])});
+ const [sp,axp]=zoomTo(pin,pp,2.4,.08,.1,Math.min(1,($('vwPano').clientWidth||pin.offsetWidth)/(pin.offsetWidth||1)));Z.p=sp;
+ $('vwPano').classList.toggle('zoomed',sp>1.01);
+ if(sp>1.01){const w=pin.offsetWidth,c=pp.reduce((a,q)=>a+q[0],0)/pp.length,go=()=>{$('vwPano').scrollLeft=Math.max(0,axp/100*w+sp*c*w-$('vwPano').clientWidth/2)};requestAnimationFrame(go);setTimeout(go,750)}
+ const mp=[];A.forEach(p=>{mp.push(p.m);p.mp.forEach(q=>mp.push(q))});
+ const [sm]=zoomTo($('vwMap').querySelector('.zin'),mp,3,.06,.06);Z.m=sm;
+}
+/* ---------- relief map ---------- */
+function drawMap(){
+ const svg=$('map'),W=1000,H=W/MAR;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const pxw=(svg.parentElement.offsetWidth||1000)*Z.m,k=W/pxw;const out=p=>F.area&&p.a!==F.area;
+ const pl=a=>a.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' ');
+ let g='';
+ P.forEach(p=>{const d=isDone(p.id),o=out(p);g+=`<polyline points="${pl(p.mp)}" fill="none" stroke="${o?'#3b4a5e':d?'var(--ok)':'var(--acc)'}" stroke-width="${(o?1:d?2.6:1.8)*k}" stroke-opacity="${o?.45:d?.95:.75}" stroke-linejoin="round" stroke-linecap="round"/>`});
+ const boxes=[],pk=P.map(p=>[p.m[0]*W-10*k,p.m[1]*H-10*k,20*k,20*k]);const hit=(a,x,y,w,h)=>a.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+ const ok=(x,y,w,h,soft)=>{if(x<2||x+w>W-2||hit(boxes,x,y,w,h)||(!soft&&hit(pk,x,y,w,h)))return false;boxes.push([x,y,w,h]);return true};
+ let towns='';
+ TOWNS.forEach(t=>{const x=t[1]*W,y=t[2]*H;if(x<0||x>W||y<0||y>H)return;const tw=t[0].length*6.4*k;towns+=`<circle cx="${x}" cy="${y}" r="${3*k}" fill="#cfe0f2"/>`;const r=ok(x+6*k,y-8*k,tw,15*k)?[x+6*k,'start']:ok(x-6*k-tw,y-8*k,tw,15*k)?[x-6*k,'end']:null;if(r)towns+=`<text class="lbl" x="${r[0]}" y="${y+4*k}" text-anchor="${r[1]}" style="font-size:${13*k}px;stroke-width:${3.5*k}px;font-style:italic;font-weight:500" fill="#cfe0f2">${esc(t[0])}</text>`});
+ const sorted=P.slice().sort((a,b)=>(out(a)-out(b))||(isDone(b.id)-isDone(a.id))||b.h-a.h);
+ let marks='',labels='';
+ sorted.forEach(p=>{const x=p.m[0]*W,y=p.m[1]*H,d=isDone(p.id),o=out(p);marks+=`<g class="peak" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.n)} ${p.h} m${d?', geschafft':''}">${o?`<circle cx="${x}" cy="${y}" r="${2.4*k}" fill="#3b4a5e"/>`:mark(x,y,d,k)}<circle cx="${x}" cy="${y}" r="${16*k}" fill="transparent"/></g>`;
+  const tw=(p.n.length*6.9+4)*k;const lp=ok(x+12*k,y-8*k,tw,15*k,d||o)?[x+12*k,'start']:ok(x-12*k-tw,y-8*k,tw,15*k,d)?[x-12*k,'end']:null;
+  if(lp&&o)labels+=`<text class="lblc" x="${lp[0]}" y="${y+4.5*k}" text-anchor="${lp[1]}" style="font-size:${12*k}px;stroke-width:0" fill="#55657a" fill-opacity=".8" pointer-events="none">${esc(p.n)}</text>`;
+  else if(lp)labels+=`<text class="lbl" x="${lp[0]}" y="${y+4.5*k}" text-anchor="${lp[1]}" style="font-size:${13*k}px;stroke-width:${3.5*k}px" fill="${d?'var(--ok)':'#fff'}" pointer-events="none">${esc(p.n)}</text>`});
+ let spot='';if(F.area){const pts=[];P.filter(p=>!out(p)).forEach(p=>{const a=[p.m[0]*W,p.m[1]*H];a.r=40;pts.push(a);p.mp.forEach((q,i)=>{if(i%3==0){const b=[q[0]*W,q[1]*H];b.r=24;pts.push(b)}})});spot=spotSvg(pts,W,H,'M')}
+ svg.innerHTML=spot+g+towns+marks+labels;
+}
+
+/* ---------- route picture ---------- */
+function routePic(p,d,big){
+ const W=720,H=360,pts=p.rc.map(q=>(q[0]*W).toFixed(1)+','+(q[1]*H).toFixed(1)).join(' ');
+ const s=p.rc[0],e=p.rc[p.rc.length-1],c=d?'var(--ok)':'var(--acc)';
+ return `<img src="img/${p.id}.jpg" alt="" loading="lazy"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <polyline points="${pts}" fill="none" stroke="#06101c" stroke-opacity=".55" stroke-width="${big?9:8}" stroke-linejoin="round" stroke-linecap="round"/>
+ <polyline points="${pts}" fill="none" stroke="${c}" stroke-width="${big?4:3.6}" stroke-linejoin="round" stroke-linecap="round" ${d?'':'stroke-dasharray="10 7"'}/>
+ <circle cx="${s[0]*W}" cy="${s[1]*H}" r="7" fill="#fff" stroke="${c}" stroke-width="3.5"/>
+ <g transform="translate(${e[0]*W} ${e[1]*H})">${d?'<circle r="16" fill="var(--ok)" opacity=".3"/><circle r="12" fill="var(--ok)" stroke="#fff" stroke-width="2"/><path d="M-5 0l3.5 3.5 6.8-7" stroke="#04291a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M0 -15 L12 8 L-12 8Z" fill="#fff" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>'}</g>
+ </svg>`;
+}
+function profSvg(p,d,W,H,axes){
+ const pr=p.prof,mn=Math.min(...pr),mx=Math.max(...pr),n=pr.length-1;
+ const pad=axes?{l:44,r:10,t:10,b:22}:{l:0,r:0,t:3,b:3};
+ const x=i=>pad.l+i/n*(W-pad.l-pad.r),y=v=>pad.t+(1-(v-mn)/Math.max(1,mx-mn))*(H-pad.t-pad.b);
+ const line=pr.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+ const c=d?'var(--ok)':'var(--acc)';
+ let ax='';
+ if(axes)ax=`<text x="${pad.l-6}" y="${y(mx)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(mx)} m</text><text x="${pad.l-6}" y="${y(mn)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${fmt(mn)} m</text><text x="${pad.l}" y="${H-5}" font-size="12" fill="var(--mute)">${esc(p.s)}</text><text x="${W-pad.r}" y="${H-5}" text-anchor="end" font-size="12" fill="var(--mute)">Gipfel · ${fkm(p.km)} km</text><line x1="${pad.l}" x2="${W-pad.r}" y1="${y(mn)}" y2="${y(mn)}" stroke="var(--line)"/>`;
+ return `${ax}<polygon points="${x(0)},${y(mn)} ${line} ${x(n)},${y(mn)}" fill="${c}" opacity=".14"/><polyline points="${line}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
+}
+
+/* ---------- cards ---------- */
+function renderGrid(){
+ const L=filtered();
+ $('count').textContent=L.length===P.length?`${P.length} Gipfel`:`${L.length} von ${P.length} Gipfeln`;
+ $('grid').innerHTML=L.length?L.map(p=>{const d=isDone(p.id),D=DIFF[p.g];return `<article class="card${d?' done':''}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.n)}"><div class="pic">${routePic(p,d)}<button class="tick${popId===p.id?' pop':''}" data-tick="${p.id}" aria-pressed="${d}" aria-label="${esc(p.n)} ${d?'als offen markieren':'abhaken'}" title="${d?'Geschafft':'Abhaken'}">${CHECK}${popId===p.id&&d?'<span class="ring"></span>':''}</button></div><div class="body"><div class="hl"><h3>${esc(p.n)}</h3><span class="hm">${p.h} m</span></div><div class="kv"><span><b>${fkm(p.km)} km</b></span><span><b>↑ ${fmt(p.hm)} Hm</b></span><span>ab ${esc(p.s)}</span></div><svg class="prof" viewBox="0 0 300 34" preserveAspectRatio="none" aria-hidden="true">${profSvg(p,d,300,34)}</svg><div class="foot"><span class="sign">${signSvg(p.g)}${p.g==='K'?'Kletterei':p.g+' · '+D.l}</span><span class="meta">${esc(p.a)}</span>${d&&S[p.id].date?`<span class="when">${esc(deDate(S[p.id].date))}</span>`:''}</div></div></article>`}).join(''):'<p>Keine Gipfel passen zu deiner Auswahl.</p>';
+ popId=null;
+}
+function renderChips(){
+ $('fStatus').innerHTML=STAT.map(([k,l])=>`<button class="chip" data-st="${k}" aria-pressed="${F.st===k}">${l}</button>`).join('');
+ $('fDiff').innerHTML=DGROUP.map(([k,l])=>`<button class="chip" data-df="${k}" aria-pressed="${F.df===k}">${l}</button>`).join('');
+}
+function renderView(){
+ $('vwPano').toggleAttribute('hidden',F.view!=='pano');$('vwMap').toggleAttribute('hidden',F.view!=='map');
+ $('vPano').setAttribute('aria-pressed',F.view==='pano');$('vMap').setAttribute('aria-pressed',F.view==='map');
+ $('vCalm').hidden=F.view!=='pano';$('vCalm').setAttribute('aria-pressed',!!F.calm);document.body.classList.toggle('isCalm',F.view==='pano'&&!!F.calm);
+ if(!P.length)return;
+ applyZoom();
+ F.view==='pano'?drawPano():drawMap();
+}
+function renderAll(){if(!P.length)return;renderHead();renderChips();renderGrid();renderView()}
+
+/* ---------- actions ---------- */
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2400)}
+function toggle(id){
+ const was=isDone(id);const c=S[id]||{};
+ S[id]={...c,done:!was,date:!was?(c.date||today()):c.date||''};
+ if(!S[id].done&&!S[id].note)delete S[id];
+ popId=id;persist(id);renderAll();
+ if(!was){const n=stats().done.length;toast(`${byId[id].n} geschafft! ${n} von ${P.length} Gipfeln.`)}
+ if(dlg.open)fillDlg(id,true);
+}
+const dlg=$('dlg');let cur=null,noteT;
+function fillDlg(id,pop){
+ const p=byId[id],d=isDone(id),D=DIFF[p.g];cur=id;
+ $('dArt').innerHTML=routePic(p,d,true);
+ $('dName').textContent=p.n;$('dSub').textContent=p.a+' · '+p.h+' m'+(d?' · geschafft':'');
+ $('dFacts').innerHTML=`<div><b>${fkm(p.km)} km</b><span>Weg ab ${esc(p.s)}</span></div><div><b>↑ ${fmt(p.hm)} Hm</b><span>Start auf ${fmt(p.sh)} m</span></div><div><b style="color:${D.c}">${p.g}</b><span>${D.l}</span></div>`;
+ const pw=Math.round($('dProf').getBoundingClientRect().width)||520;$('dProf').setAttribute('viewBox',`0 0 ${pw} 120`);$('dProf').innerHTML=profSvg(p,d,pw,120,true);
+ $('dText').textContent=p.t;
+ $('dDate').value=S[id]?.date||'';$('dNote').value=S[id]?.note||'';
+ $('dOsm').href=`https://www.openstreetmap.org/?mlat=${p.la}&mlon=${p.lo}#map=15/${p.la}/${p.lo}`;
+ $('dToggle').innerHTML=`<span>${d?'Geschafft':'Abhaken'}</span><span class="tick${pop?' pop':''}" aria-pressed="${d}">${CHECK}${pop&&d?'<span class="ring"></span>':''}</span>`;
+ $('dToggle').setAttribute('aria-label',d?'Als offen markieren':'Abhaken');
+}
+function openDlg(id){dlg.showModal();fillDlg(id)}
+$('dClose').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('dToggle').onclick=()=>toggle(cur);
+$('dDate').addEventListener('change',e=>{const v=e.target.value;S[cur]={...(S[cur]||{}),date:v,done:v?true:!!S[cur]?.done};persist(cur);renderAll();fillDlg(cur)});
+$('dNote').addEventListener('input',e=>{S[cur]={...(S[cur]||{}),note:e.target.value};const id=cur;clearTimeout(noteT);noteT=setTimeout(()=>{if(!S[id].done&&!S[id].note)delete S[id];persist(id)},700)});
+
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tick]');if(t){e.stopPropagation();toggle(t.dataset.tick);return}
+ const c=e.target.closest('.card,.peak');if(c){openDlg(c.dataset.id);return}
+ const s=e.target.closest('[data-st]');if(s){F.st=s.dataset.st;saveLocal();renderChips();renderGrid();return}
+ const df=e.target.closest('[data-df]');if(df){F.df=df.dataset.df;saveLocal();renderChips();renderGrid();return}
+ const pm=e.target.closest('[data-pm]');if(pm){F.pm=pm.dataset.pm;renderPosterChips();drawPoster();return}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card,.peak')){e.preventDefault();openDlg(e.target.dataset.id)}});
+$('q').addEventListener('input',e=>{F.q=e.target.value;renderGrid()});
+$('area').addEventListener('change',e=>{F.area=e.target.value;saveLocal();renderGrid();renderView()});
+$('sort').addEventListener('change',e=>{F.sort=e.target.value;saveLocal();renderGrid()});
+$('bdT').onclick=()=>{F.bd=!F.bd;saveLocal();renderHead()};
+$('vCalm').onclick=()=>{F.calm=!F.calm;saveLocal();renderView()};
+$('vPano').onclick=()=>{F.view='pano';saveLocal();renderView()};
+$('vMap').onclick=()=>{F.view='map';saveLocal();renderView()};
+const tip=$('tip');
+$('stage').addEventListener('pointermove',e=>{const g=e.target.closest('.peak');if(!g){tip.style.opacity=0;return}const p=byId[g.dataset.id],r=$('stage').getBoundingClientRect();tip.innerHTML=`<b>${esc(p.n)}</b> ${p.h} m<br>${fkm(p.km)} km · ↑ ${fmt(p.hm)} Hm · ${isDone(p.id)?'<span style="color:var(--ok);font-weight:600">geschafft</span>':'noch offen'}`;let x=e.clientX-r.left+14;if(x>r.width-230)x=e.clientX-r.left-230;tip.style.left=x+'px';tip.style.top=(e.clientY-r.top+14)+'px';tip.style.opacity=1});
+$('stage').addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* ---------- poster ---------- */
+const pdlg=$('posterDlg');
+const PM=[['filter','Aktuelle Auswahl'],['done','Nur geschafft'],['open','Nur offen'],['all','Alle Gipfel']];
+function renderPosterChips(){$('pMode').innerHTML=PM.map(([k,l])=>`<button class="chip" data-pm="${k}" aria-pressed="${F.pm===k}">${l}</button>`).join('')}
+function posterList(){
+ if(F.pm==='filter')return filtered();
+ return P.filter(p=>F.pm==='all'||(F.pm==='done')===isDone(p.id)).sort((a,b)=>b.h-a.h);
+}
+function posterTitle(){
+ const parts=[];if(F.pm==='filter'){if(F.st!=='all')parts.push(F.st==='done'?'geschafft':'noch offen');if(F.df!=='all')parts.push(F.df);if(F.area)parts.push(F.area);if(F.q)parts.push('„'+F.q+'“')}
+ else if(F.pm!=='all')parts.push(F.pm==='done'?'geschafft':'noch offen');
+ return parts.length?parts.join(' · '):'alle Gipfel';
+}
+let panoImg=null;
+function loadPano(){return panoImg?Promise.resolve(panoImg):new Promise(r=>{const i=new Image();i.onload=()=>{panoImg=i;r(i)};i.onerror=()=>r(null);i.src='img/pano.jpg'})}
+function drawPoster(cv=$('posterPrev')){
+ const W=cv.width,H=cv.height,c=cv.getContext('2d'),u=W/1240;
+ const L=posterList(),st=stats();
+ const C=n=>cssv(n);
+ const BG=C('bg'),CARD=C('card'),INK=C('ink'),MUTE=C('mute'),ACC=C('acc'),OK=C('ok'),LINE=C('line');
+ c.fillStyle=BG;c.fillRect(0,0,W,H);
+ const PH=Math.round(W*820/2400);
+ const HB=200*u;c.fillStyle=C('head');c.fillRect(0,0,W,HB);
+ if(panoImg){c.filter='brightness(1.3) contrast(1.08) saturate(1.1)';c.drawImage(panoImg,0,HB,W,PH);c.filter='none'}
+ c.fillStyle='#fff';c.font=`700 ${84*u}px "Barlow Condensed",Barlow,sans-serif`;c.fillText('Meine Ammergauer',64*u,112*u);
+ const tw=c.measureText('Meine Ammergauer ').width;c.fillStyle=ACC;c.fillText('Gipfel',64*u+tw,112*u);
+ c.font=`500 ${28*u}px Barlow,sans-serif`;c.fillStyle='#d5e2ef';c.fillText(`${st.done.length} von ${P.length} Gipfeln · ${fmt(st.hm)} Höhenmeter · ${fkm(st.km)} km · Auswahl: ${posterTitle()}`,66*u,158*u);
+ const show=new Set(L.map(p=>p.id));
+ P.forEach(p=>{const x=p.pv[0]*W,y=HB+p.pv[1]*PH,d=isDone(p.id);c.globalAlpha=show.has(p.id)?1:.3;c.beginPath();c.arc(x,y,(d?11:7)*u,0,7);c.fillStyle=d?OK:'#fff';c.fill();c.lineWidth=3*u;c.strokeStyle=d?'#fff':ACC;c.stroke();c.globalAlpha=1});
+ const n=Math.max(1,L.length),cols=n>12?3:2;const rows=Math.ceil(n/cols);
+ const gx=64*u,gy=HB+PH+56*u,gw=W-128*u,gh=H-gy-110*u;const cw=gw/cols,rh=Math.min(110*u,gh/rows);
+ const fs=Math.max(18*u,Math.min(34*u,rh*.36));
+ L.forEach((p,i)=>{const col=Math.floor(i/rows),row=i%rows,x=gx+col*cw,y=gy+row*rh;const d=isDone(p.id);
+  const R=fs*.6,cx=x+R,cy=y+fs*.55;c.beginPath();c.arc(cx,cy,R,0,7);
+  if(d){c.fillStyle=OK;c.fill();c.strokeStyle='#04291a';c.lineWidth=3*u;c.lineCap='round';c.beginPath();c.moveTo(cx-R*.45,cy+R*.02);c.lineTo(cx-R*.1,cy+R*.37);c.lineTo(cx+R*.48,cy-R*.35);c.stroke()}else{c.strokeStyle=LINE;c.lineWidth=2.5*u;c.stroke()}
+  c.fillStyle=d?INK:MUTE;c.font=`${d?700:600} ${fs}px "Barlow Condensed",Barlow,sans-serif`;c.fillText(p.n,x+fs*1.5,y+fs*.92,cw-fs*1.7);
+  c.font=`500 ${fs*.6}px Barlow,sans-serif`;c.fillStyle=d?OK:MUTE;c.fillText(`${p.h} m · ↑ ${fmt(p.hm)} Hm${d&&S[p.id].date?' · '+deDate(S[p.id].date):''}`,x+fs*1.5,y+fs*1.65,cw-fs*1.7)});
+ if(!L.length){c.fillStyle=MUTE;c.font=`500 ${36*u}px Barlow,sans-serif`;c.fillText('Keine Gipfel in dieser Auswahl.',gx,gy+40*u)}
+ c.fillStyle=CARD;c.fillRect(0,H-74*u,W,74*u);c.fillStyle=ACC;c.fillRect(0,H-74*u,W,4*u);c.fillStyle=INK;c.font=`600 ${24*u}px Barlow,sans-serif`;c.fillText('Ammergauer Alpen · '+$('rank').textContent+' · Stand '+deDate(today()),64*u,H-28*u);
+ c.fillStyle=MUTE;c.font=`500 ${16*u}px Barlow,sans-serif`;c.textAlign='right';c.fillText('Gelände: Terrain Tiles · Wege © OpenStreetMap-Mitwirkende',W-64*u,H-28*u);c.textAlign='left';
+}
+const fontsP=()=>Promise.all(['700 40px "Barlow Condensed"','600 40px "Barlow Condensed"','500 20px Barlow','600 20px Barlow'].map(f=>document.fonts.load(f).catch(()=>0)));
+async function posterCanvas(){await Promise.all([fontsP(),loadPano()]);const cv=document.createElement('canvas');cv.width=2480;cv.height=3508;drawPoster(cv);return cv}
+let jspdfP;
+function loadJsPdf(){return jspdfP||(jspdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf.jsPDF);s.onerror=e=>{jspdfP=null;rej(e)};document.head.appendChild(s)}))}
+async function save(ext){
+ const dl=window.claude?.use?await window.claude.use('downloads'):{save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+ if(!dl){toast('Speichern ist in dieser Ansicht nicht möglich.');return}
+ try{
+  let data;
+  if(ext==='png'){const cv=await posterCanvas();data=await new Promise(r=>cv.toBlob(r,'image/png'))}
+  else{const [J,cv]=await Promise.all([loadJsPdf(),posterCanvas()]);const pdf=new J({unit:'mm',format:'a3',orientation:'portrait'});pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,297,420);data=pdf.output('blob')}
+  await dl.save({filename:'Ammergauer-Gipfel-Poster.'+ext,data});toast('Poster gespeichert.');
+ }catch(e){if(e?.code!=='declined')toast('Das Poster konnte nicht gespeichert werden.')}
+}
+$('posterBtn').onclick=async()=>{renderPosterChips();pdlg.showModal();drawPoster();await Promise.all([fontsP(),loadPano()]);drawPoster()};
+$('pClose').onclick=()=>pdlg.close();
+pdlg.addEventListener('click',e=>{if(e.target===pdlg)pdlg.close()});
+$('pPdf').onclick=()=>save('pdf');$('pPng').onclick=()=>save('png');
+$('xCopy').onclick=async()=>{const code='AG1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(code);toast('Code kopiert.')}catch(e){$('xIn').value=code;$('xIn').select();toast('Code steht im Feld, bitte selbst kopieren.')}};
+$('xImport').onclick=()=>{try{const v=$('xIn').value.trim();if(!v.startsWith('AG1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));let n=0;for(const [k,x] of Object.entries(o)){if(!byId[k]||typeof x!=='object')continue;S[k]={done:!!x.done,date:String(x.date||'').slice(0,10),note:String(x.note||'').slice(0,2000)};persist(k);n++}renderAll();$('xIn').value='';toast(n+' Gipfel übernommen.')}catch(e){toast('Der Code ist ungültig.')}};
+
+/* ---------- boot ---------- */
+async function start(d){
+ if(d&&d.f)Object.assign(F,d.f);
+ $('count').textContent='Lade Gelände und Wege …';
+ try{const r=await fetch('data.json');const j=await r.json();P=j.peaks;TOWNS=j.towns;MAR=j.mapAR}catch(e){$('count').textContent='Die Gipfeldaten konnten nicht geladen werden. Bitte Seite neu laden.';return}
+ byId=Object.fromEntries(P.map(p=>[p.id,p]));setupMeta();
+ const areas=[...new Set(P.map(p=>p.a))].sort((a,b)=>a.localeCompare(b,'de'));
+ $('area').innerHTML='<option value="">Alle Gebiete</option>'+areas.map(a=>`<option${a===F.area?' selected':''}>${esc(a)}</option>`).join('');
+ $('q').value=F.q;$('sort').value=F.sort;
+ renderAll();
+ let lw=0;const ro=new ResizeObserver(()=>{const w=$('stage').clientWidth;if(w!==lw){lw=w;renderView()}});ro.observe($('stage'));
+ document.fonts?.ready.then(()=>renderView());
+ window.claude?.hot?.snapshot?.(()=>({f:F}));
+ initDb();
+}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
