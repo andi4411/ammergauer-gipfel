@@ -53,7 +53,7 @@ body.isCalm .legend{visibility:hidden}
 #vwPano img{filter:brightness(1.3) contrast(1.08) saturate(1.1)}
 .view svg{position:absolute;inset:0;width:100%;height:100%}
 #vwPano{overflow-x:auto;scrollbar-width:thin}
-.pin{position:relative;min-width:820px}
+.pin{position:relative;min-width:990px}
 #vwMap{max-width:980px;margin:0 auto;overflow:hidden}
 .zin{position:relative}
 .pin,.zin{transform-origin:0 0;transition:transform .7s cubic-bezier(.3,.1,.2,1)}
@@ -191,7 +191,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--mute);fo
    <span class="legend"><span><i style="background:var(--ok)"></i>geschafft</span><span><i style="background:#fff"></i>noch offen</span></span>
   </div>
  </div>
- <div id="stage"><div class="view" id="vwPano"><div class="pin"><img class="hiimg" id="hiP" alt="" hidden><img src="img/pano.jpg" alt="3D-Ansicht der Ammergauer Alpen von Norden" width="2400" height="820"><svg id="pano" viewBox="0 0 1000 341.67" preserveAspectRatio="none" role="img" aria-label="Gipfel in der 3D-Ansicht"></svg></div></div><div class="view" id="vwMap" hidden><div class="zin"><img class="hiimg" id="hiM" alt="" hidden><img src="img/map.jpg" alt="Reliefkarte der Ammergauer Alpen" width="2143" height="2070"><svg id="map" role="img" aria-label="Gipfel auf der Reliefkarte"></svg></div></div><div class="tip" id="tip"></div></div>
+ <div id="stage"><div class="view" id="vwPano"><div class="pin"><img class="hiimg" id="hiP" alt="" hidden><img src="img/pano.jpg" alt="3D-Ansicht der Ammergauer Alpen von Norden" width="2900" height="820"><svg id="pano" viewBox="0 0 1000 282.76" preserveAspectRatio="none" role="img" aria-label="Gipfel in der 3D-Ansicht"></svg></div></div><div class="view" id="vwMap" hidden><div class="zin"><img class="hiimg" id="hiM" alt="" hidden><img src="img/map.jpg" alt="Reliefkarte der Ammergauer Alpen" width="2143" height="2070"><svg id="map" role="img" aria-label="Gipfel auf der Reliefkarte"></svg></div></div><div class="tip" id="tip"></div></div>
 </header>
 
 <main class="wrap">
@@ -428,7 +428,7 @@ const mark=(x,y,d,s=1)=>d?`<g transform="translate(${x} ${y}) scale(${s})"><g cl
 
 /* ---------- 3D view ---------- */
 function drawPano(){
- const svg=$('pano'),W=1000,H=341.67;
+ const svg=$('pano'),W=1000,H=282.76;
  const base=svg.parentElement.offsetWidth||1000,pxw=base*Z.p,k=W/pxw;
  const small=base<620;
  let peaks=P.map(p=>({p,x:p.pv[0]*W,y:p.pv[1]*H})).sort((a,b)=>a.x-b.x);const allPk=peaks;
@@ -463,7 +463,7 @@ function calmMarks(peaks,W,k,small,boxes){
 function drawCalm(svg,peaks,W,k,small){svg.innerHTML=calmMarks(peaks,W,k,small,[])}
 /* ---------- area focus: spotlight + zoom ---------- */
 const Z={p:1,m:1};
-const HI={"Danielkamm":{"s":"danielkamm","m":[0.10788,0.7102,0.48152,0.97063],"p":[0.48037,0.03767,0.78074,0.4729]},"Hochplatte & Tegelberg":{"s":"hochplatte---tegelberg","m":[0.02725,0.23532,0.47219,0.64104],"p":[0.56167,0.15745,0.96111,0.72439]},"Klammspitzkamm":{"s":"klammspitzkamm","m":[0.31635,0.24536,0.65174,0.57206],"p":[0.34537,0.2393,0.69111,0.7981]},"Kreuzspitzgruppe":{"s":"kreuzspitzgruppe","m":[0.2081,0.28594,0.94177,0.78342],"p":[0.12787,0.13577,0.68787,0.62114]},"Oberammergau & Ettal":{"s":"oberammergau---ettal","m":[0.53173,0.14026,0.99533,0.53304],"p":[0.0,0.20623,0.35417,0.7981]},"Säuling":{"s":"saeuling","m":[0.0,0.34428,0.21015,0.59061],"p":[0.81537,0.13496,0.97537,0.55474]},"Vorberge":{"s":"vorberge","m":[0.14483,0.0,0.90444,0.35278],"p":[0.0,0.45122,0.99454,1.0]}};
+const HI={"Danielkamm":{"s":"danielkamm","m":[0.10788,0.7102,0.48152,0.97063],"p":[0.55609,0.0374,0.8323,0.47276]},"Hochplatte & Tegelberg":{"s":"hochplatte---tegelberg","m":[0.02725,0.23532,0.47219,0.64104],"p":[0.62333,0.15732,0.98161,0.72439]},"Klammspitzkamm":{"s":"klammspitzkamm","m":[0.31635,0.24536,0.65174,0.57206],"p":[0.44448,0.23943,0.75828,0.79797]},"Kreuzspitzgruppe":{"s":"kreuzspitzgruppe","m":[0.2081,0.28594,0.94177,0.78342],"p":[0.26448,0.13577,0.7554,0.62114]},"Oberammergau & Ettal":{"s":"oberammergau---ettal","m":[0.53173,0.14026,0.99533,0.53304],"p":[0.0,0.2061,0.4792,0.79797]},"Säuling":{"s":"saeuling","m":[0.0,0.34428,0.21015,0.59061],"p":[0.83333,0.13496,0.99333,0.55488]},"Vorberge":{"s":"vorberge","m":[0.14483,0.0,0.90444,0.35278],"p":[0.0,0.45122,1.0,1.0]}};
 function hiImg(el,a,key,pre){const h=a&&HI[a];if(!h){el.classList.remove('on');el.hidden=true;el.removeAttribute('src');return}
  const b=h[key],src=`img/hi/${pre}-${h.s}.jpg`;if(el.getAttribute('src')===src&&!el.hidden)return;
  el.classList.remove('on');el.hidden=false;el.style.left=b[0]*100+'%';el.style.top=b[1]*100+'%';el.style.width=(b[2]-b[0])*100+'%';el.style.height=(b[3]-b[1])*100+'%';
@@ -626,7 +626,7 @@ function drawPoster(cv=$('posterPrev')){
  const C=n=>cssv(n);
  const BG=C('bg'),CARD=C('card'),INK=C('ink'),MUTE=C('mute'),ACC=C('acc'),OK=C('ok'),LINE=C('line');
  c.fillStyle=BG;c.fillRect(0,0,W,H);
- const PH=Math.round(W*820/2400);
+ const PH=Math.round(W*820/2900);
  const HB=200*u;c.fillStyle=C('head');c.fillRect(0,0,W,HB);
  if(panoImg){c.filter='brightness(1.3) contrast(1.08) saturate(1.1)';c.drawImage(panoImg,0,HB,W,PH);c.filter='none'}
  c.fillStyle='#fff';c.font=`700 ${84*u}px "Barlow Condensed",Barlow,sans-serif`;c.fillText('Meine Ammergauer',64*u,112*u);
